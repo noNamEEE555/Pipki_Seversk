@@ -176,7 +176,7 @@
     statusEl.className = "status-msg";
     statusEl.textContent = "Сохраняем в общую базу...";
 
-    const apiUrl = "https://github.com" + GH_OWNER + "/" + GH_REPO + "/contents/db.json";
+    const apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/db.json";
     const headers = {
       "Authorization": "Bearer " + getToken(),
       "Accept": "application/vnd.github+json",
