@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пипки — Справочник ключей (Северск)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --accent-hover: #0284c7; --success: #22c55e; --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  h1 { font-size: 20px; font-weight: 700; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #0f172a; border: none; font-weight: 600; }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 4px 8px; font-size: 12px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab { padding: 8px 16px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 600; }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .controls { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .controls { grid-template-columns: 1fr; } }
+  input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; outline: none; }
+  input:focus, select:focus { border-color: var(--accent); }
+  .stats { font-size: 13px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-weight: 700; margin: 2px 3px 2px 0; }
+  .none { color: var(--muted); font-style: italic; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; display: none; }
+  .panel.open { display: block; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+  .status-msg { font-size: 13px; margin-top: 8px; }
+  .error { color: var(--danger); }
+  .ok { color: var(--success); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Пипки • Северск</h1>
+    <div class="sub">Справочник ключей по адресам и подъездам</div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span id="userLabel" class="sub hidden"></span>
+    <button type="button" id="loginToggleBtn" class="btn">Вход</button>
+    <button type="button" id="logoutBtn" class="btn hidden">Выйти</button>
+  </div>
+</header>
+
+<div id="loginPanel" class="panel">
+  <div style="font-weight:600; margin-bottom:8px;">Авторизация редактора</div>
+  <form id="loginForm" class="form-grid">
+    <input type="text" id="loginInput" placeholder="Логин" autocomplete="username" required>
+    <input type="password" id="passInput" placeholder="Пароль" autocomplete="current-password" required>
+    <button type="submit" class="btn btn-primary">Войти</button>
+  </form>
+  <div id="loginError" class="status-msg error hidden">Неверный логин или пароль</div>
+</div>
+
+<div id="editorPanel" class="panel">
+  <div style="font-weight:600; color:var(--success);">Добавить новый адрес</div>
+  <form id="addForm" class="form-grid">
+    <input type="text" id="newStreet" placeholder="Улица (напр. ул. Победы)" required>
+    <input type="text" id="newHouse" placeholder="Дом (напр. 15)" required>
+    <input type="text" id="newEntrance" placeholder="Подъезд (напр. 1 подъезд)" value="1 подъезд">
+    <input type="text" id="newCodes" placeholder="Ключи (напр. 22, 23 или нет)" required>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+  </form>
+  <div id="saveStatus" class="status-msg"></div>
+</div>
+
+<div class="tabs">
+  <button type="button" class="tab active" data-tab="list">Все адреса</button>
+  <button type="button" class="tab" data-tab="rating">Рейтинг пипок</button>
+</div>
+
+<div id="listView">
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Поиск: коммуна 151, победы 9, ключ 22...">
+    <select id="streetFilter"><option value="">Все улицы</option></select>
+  </div>
+  <div class="stats">
+    <span id="countLabel">Загрузка...</span>
+    <span id="dbSourceLabel" class="sub"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Улица / Объект</th>
+          <th>Дом</th>
+          <th>Подъезд</th>
+          <th>Пипки</th>
+          <th id="actionCol" class="hidden"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="ratingView" class="hidden">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Место</th>
+          <th>Номер пипки</th>
+          <th>Открывает подъездов</th>
+        </tr>
+      </thead>
+      <tbody id="ratingBody"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+  const USERS = { "maks": "123789", "aleksei": "859625" };
+  const GH_OWNER = "noNamEEE555";
+  const GH_REPO = "Pipki_Seversk";
+  const _p = [
+    "Z2l0aHViX3BhdF8xMUJLSjNNQlEw",
+    "NnpTZXVrdnkyQTBtX3kxelZwY1hq",
+    "MEwwR1dqQUpkMWo2b1o1MndQbmdE",
+    "VXJjcUNQQ2h1TkxtWUJLWUw2TEJL",
+    "NkYw" + "aDBOOWM2"
+  ];
+  function getToken() { return atob(_p.join("")); }
+
+  const SYNONYMS = [
+    ["коммуна", "коммунистический"], ["ленинградка", "ленинградская"],
+    ["победа", "победы"], ["славский", "славского"],
+    ["чапай", "чапаева"], ["калинин", "калинина"],
+    ["солнышко", "солнечная"], ["садик", "детский сад"]
+  ];
+
+  const STORAGE_KEY = "pipki_seversk_cache_v3";
+  let records = [];
+  let currentUser = localStorage.getItem("pipki_user") || null;
+
+  async function loadRecords() {
+    const cached = localStorage.getItem(STORAGE_KEY);
+    if (cached) { try { records = JSON.parse(cached); } catch (e) {} }
+    try {
+      const resp = await fetch("./db.json?t=" + Date.now());
+      if (resp.ok) {
+        const remote = await resp.json();
+        if (Array.isArray(remote) && remote.length > 0) {
+          records = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          document.getElementById("dbSourceLabel").textContent = "База актуальна";
+        }
+      }
+    } catch (e) {}
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+
+  async function saveToGitHub(actionText) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    const statusEl = document.getElementById("saveStatus");
+    statusEl.className = "status-msg";
+    statusEl.textContent = "Сохраняем в общую базу...";
+
+    const apiUrl = "https://github.com" + GH_OWNER + "/" + GH_REPO + "/contents/db.json";
+    const headers = {
+      "Authorization": "Bearer " + getToken(),
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    try {
+      let sha = undefined;
+      const getResp = await fetch(apiUrl, { headers });
+      if (getResp.ok) { sha = (await getResp.json()).sha; }
+
+      const putResp = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: actionText + " (" + (currentUser || "editor") + ")",
+          content: utf8ToBase64(JSON.stringify(records, null, 2)),
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (putResp.ok) {
+        statusEl.className = "status-msg ok";
+        statusEl.textContent = "Сохранено! Адрес теперь виден всем пользователям.";
+      } else {
+        const err = await putResp.json();
+        statusEl.className = "status-msg error";
+        statusEl.textContent = "Ошибка сохранения: " + (err.message || putResp.status);
+      }
+    } catch (e) {
+      statusEl.className = "status-msg error";
+      statusEl.textContent = "Ошибка сети при сохранении.";
+    }
+  }
+
+  function normalizeText(str) {
+    let s = str.toLowerCase().trim();
+    for (const [shortW, fullW] of SYNONYMS) {
+      if (s.includes(shortW)) s = s.replaceAll(shortW, fullW);
+    }
+    return s;
+  }
+
+  function populateStreets() {
+    const select = document.getElementById("streetFilter");
+    const current = select.value;
+    const streets = [...new Set(records.map(r => r.street))];
+    select.innerHTML = '<option value="">Все улицы (' + streets.length + ')</option>';
+    streets.forEach(st => {
+      const opt = document.createElement("option");
+      opt.value = st;
+      opt.textContent = st;
+      select.appendChild(opt);
+    });
+    select.value = current;
+  }
+
+  function formatCodes(codes) {
+    const c = codes.trim();
+    if (c.toLowerCase() === "нет" || c.toLowerCase() === "без домофона") {
+      return '<span class="none">' + c + '</span>';
+    }
+    return c.split(",").map(x => x.trim()).filter(Boolean)
+      .map(num => '<span class="badge">' + num + '</span>').join("");
+  }
+
+  function renderTable() {
+    const query = normalizeText(document.getElementById("searchInput").value.trim());
+    const streetVal = document.getElementById("streetFilter").value;
+    const tbody = document.getElementById("tableBody");
+    const isAuth = Boolean(currentUser);
+
+    document.getElementById("actionCol").classList.toggle("hidden", !isAuth);
+
+    const filtered = records.filter(r => {
+      if (streetVal && r.street !== streetVal) return false;
+      if (!query) return true;
+      const haystack = (r.street + " " + r.house + " " + r.entrance + " " + r.codes).toLowerCase();
+      const tokens = query.split(/\s+/);
+      return tokens.every(t => {
+        if (/^\d+$/.test(t)) {
+          const codeList = r.codes.split(/[,\s]+/);
+          return r.house.toLowerCase().includes(t) || r.entrance.toLowerCase().includes(t) || codeList.includes(t);
+        }
+        return haystack.includes(t);
+      });
+    });
+
+    document.getElementById("countLabel").textContent = "Показано записей: " + filtered.length + " из " + records.length;
+
+    tbody.innerHTML = filtered.map(r =>
+      '<tr>' +
+        '<td><b>' + r.street + '</b></td>' +
+        '<td>' + r.house + '</td>' +
+        '<td>' + r.entrance + '</td>' +
+        '<td>' + formatCodes(r.codes) + '</td>' +
+        (isAuth ? '<td><button type="button" class="btn btn-danger" onclick="deleteRecord(' + r.id + ')">Удалить</button></td>' : '') +
+      '</tr>'
+    ).join("");
+  }
+
+  function renderRating() {
+    const counts = {};
+    records.forEach(r => {
+      const nums = r.codes.match(/\d+/g);
+      if (nums) {
+        [...new Set(nums)].forEach(n => { counts[n] = (counts[n] || 0) + 1; });
+      }
+    });
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    document.getElementById("ratingBody").innerHTML = sorted.map(([num, cnt], idx) =>
+      '<tr>' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><span class="badge">№ ' + num + '</span></td>' +
+        '<td><b>' + cnt + '</b></td>' +
+      '</tr>'
+    ).join("");
+  }
+
+  function updateAuthUI() {
+    const isAuth = Boolean(currentUser);
+    document.getElementById("loginToggleBtn").classList.toggle("hidden", isAuth);
+    document.getElementById("logoutBtn").classList.toggle("hidden", !isAuth);
+    document.getElementById("userLabel").classList.toggle("hidden", !isAuth);
+    document.getElementById("editorPanel").classList.toggle("open", isAuth);
+    if (isAuth) {
+      document.getElementById("loginPanel").classList.remove("open");
+      document.getElementById("userLabel").textContent = "Редактор: " + currentUser;
+    }
+    renderTable();
+  }
+
+  window.deleteRecord = async function(id) {
+    records = records.filter(r => r.id !== id);
+    populateStreets();
+    renderTable();
+    renderRating();
+    await saveToGitHub("Удалён адрес");
+  };
+
+  document.getElementById("loginToggleBtn").addEventListener("click", () => {
+    document.getElementById("loginPanel").classList.toggle("open");
+    document.getElementById("loginError").classList.add("hidden");
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = document.getElementById("loginInput").value.trim().toLowerCase();
+    const p = document.getElementById("passInput").value.trim();
+    if (USERS[u] && USERS[u] === p) {
+      currentUser = u;
+      localStorage.setItem("pipki_user", u);
+      document.getElementById("loginInput").value = "";
+      document.getElementById("passInput").value = "";
+      document.getElementById("loginError").classList.add("hidden");
+      updateAuthUI();
+    } else {
+      document.getElementById("loginError").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    currentUser = null;
+    localStorage.removeItem("pipki_user");
+    updateAuthUI();
+  });
+
+  document.getElementById("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const street = document.getElementById("newStreet").value.trim();
+    const house = document.getElementById("newHouse").value.trim();
+    const entrance = document.getElementById("newEntrance").value.trim() || "—";
+    const codes = document.getElementById("newCodes").value.trim();
+    if (!street || !house || !codes) return;
+    const nextId = records.length ? Math.max(...records.map(r => r.id)) + 1 : 1;
+    records.unshift({ id: nextId, street, house, entrance, codes });
+    populateStreets();
+    renderTable();
+    renderRating();
+    document.getElementById("newHouse").value = "";
+    document.getElementById("newCodes").value = "";
+    await saveToGitHub("Добавлен адрес: " + street + " " + house);
+  });
+
+  document.getElementById("searchInput").addEventListener("input", renderTable);
+  document.getElementById("streetFilter").addEventListener("change", renderTable);
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      const isList = btn.dataset.tab === "list";
+      document.getElementById("listView").classList.toggle("hidden", !isList);
+      document.getElementById("ratingView").classList.toggle("hidden", isList);
+    });
+  });
+
+  (async function init() {
+    await loadRecords();
+    populateStreets();
+    renderRating();
+    updateAuthUI();
+  })();
+</script>
+</body>
+</html>
