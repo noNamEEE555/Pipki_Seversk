@@ -3,97 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Пипки — Справочник ключей (Северск)</title>
+<title>Пипки • Северск</title>
 <style>
   :root {
-    --bg: #0f172a; --card: #1e293b; --border: #334155;
-    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
-    --accent-hover: #0284c7; --success: #22c55e; --danger: #ef4444;
+    --bg: #070b14;
+    --card: rgba(17, 25, 40, 0.78);
+    --card-solid: #111928;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --ok: #10b981;
+    --err: #f43f5e;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-  h1 { font-size: 20px; font-weight: 700; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(129, 140, 248, 0.14), transparent 35%),
+                var(--bg);
+    color: var(--text); min-height: 100vh; padding: 18px; max-width: 1000px; margin: 0 auto;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    padding: 16px 20px; border-radius: 16px; margin-bottom: 18px; flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px var(--accent); }
+  h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; background: linear-gradient(90deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .sub { font-size: 13px; color: var(--muted); }
-  .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
-  .btn:hover { border-color: var(--accent); }
-  .btn-primary { background: var(--accent); color: #0f172a; border: none; font-weight: 600; }
-  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
-  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 4px 8px; font-size: 12px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-  .tab { padding: 8px 16px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 600; }
-  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-  .controls { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 600px) { .controls { grid-template-columns: 1fr; } }
-  input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; outline: none; }
-  input:focus, select:focus { border-color: var(--accent); }
-  .stats { font-size: 13px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+  .btn {
+    background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); transform: translateY(-1px); }
+  .btn-p { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; border: none; font-weight: 700; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3); }
+  .btn-p:hover { opacity: 0.92; color: #050811; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-edit { color: var(--accent); border-color: rgba(56,189,248,0.35); }
+  .btn-del { color: var(--err); border-color: rgba(244,63,94,0.35); }
+  .tabs { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-group { display: flex; gap: 8px; background: var(--card); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
+  .tab { padding: 8px 18px; border-radius: 9px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; }
+  .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; font-weight: 700; }
+  .controls { display: grid; grid-template-columns: 1fr 230px; gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .controls { grid-template-columns: 1fr; } }
+  input, select {
+    width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 14px; outline: none; transition: 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+  .panel {
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; margin-bottom: 18px; display: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  }
+  .panel.open { display: block; animation: fadeIn 0.25s ease; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+  .wrap {
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    border-radius: 16px; overflow-x: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; background: rgba(255,255,255,0.02); }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
   tr:last-child td { border-bottom: none; }
-  .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-weight: 700; margin: 2px 3px 2px 0; }
+  .badge {
+    display: inline-block; background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(129,140,248,0.18));
+    border: 1px solid rgba(56,189,248,0.3); color: #7dd3fc; padding: 3px 9px;
+    border-radius: 7px; font-weight: 700; margin: 2px 4px 2px 0; font-size: 13px;
+  }
+  .badge-click { cursor: pointer; transition: 0.15s; }
+  .badge-click:hover { background: var(--accent); color: #050811; transform: scale(1.06); }
   .none { color: var(--muted); font-style: italic; }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; display: none; }
-  .panel.open { display: block; }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
-  .status-msg { font-size: 13px; margin-top: 8px; }
-  .error { color: var(--danger); }
-  .ok { color: var(--success); }
   .hidden { display: none !important; }
+  .status { font-size: 13px; margin-top: 10px; font-weight: 500; }
+  .ok { color: var(--ok); }
+  .err { color: var(--err); }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5, 8, 17, 0.92); backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  .welcome-box {
+    text-align: center; max-width: 520px; padding: 40px 30px; border-radius: 24px;
+    background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.9));
+    border: 1px solid rgba(56,189,248,0.35); box-shadow: 0 0 60px rgba(56,189,248,0.25);
+  }
+  .welcome-title {
+    font-size: 34px; font-weight: 800; margin-bottom: 10px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #38bdf8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .modal-card {
+    width: 100%; max-width: 440px; background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Пипки • Северск</h1>
-    <div class="sub">Справочник ключей по адресам и подъездам</div>
+
+<div id="welcomeOverlay" class="overlay hidden">
+  <div class="welcome-box">
+    <div style="font-size:13px; color:var(--accent); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Доступ разрешён</div>
+    <div id="welcomeText" class="welcome-title">Здравствуйте!</div>
+    <div class="sub" style="margin-bottom:22px;">Режим редактирования базы открыт</div>
+    <button id="closeWelcomeBtn" class="btn btn-p">Продолжить</button>
   </div>
-  <div style="display:flex; gap:8px; align-items:center;">
-    <span id="userLabel" class="sub hidden"></span>
-    <button type="button" id="loginToggleBtn" class="btn">Вход</button>
-    <button type="button" id="logoutBtn" class="btn hidden">Выйти</button>
+</div>
+
+<div id="editModal" class="overlay hidden">
+  <div class="modal-card">
+    <h3 style="margin-bottom:12px;">Редактировать запись</h3>
+    <form id="editForm" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" id="editId">
+      <input type="text" id="editStreet" placeholder="Улица" required>
+      <input type="text" id="editHouse" placeholder="Дом" required>
+      <input type="text" id="editEntrance" placeholder="Подъезд" required>
+      <input type="text" id="editCodes" placeholder="Ключи (через запятую или нет)" required>
+      <div style="display:flex; gap:10px; margin-top:6px;">
+        <button type="submit" class="btn btn-p" style="flex:1;">Сохранить</button>
+        <button type="button" id="cancelEditBtn" class="btn">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <h1>Пипки • Северск</h1>
+      <div class="sub">Справочник ключей по адресам и подъездам</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span id="userBadge" class="badge hidden"></span>
+    <button id="loginBtn" class="btn">Вход</button>
+    <button id="logoutBtn" class="btn hidden">Выйти</button>
   </div>
 </header>
 
 <div id="loginPanel" class="panel">
-  <div style="font-weight:600; margin-bottom:8px;">Авторизация редактора</div>
-  <form id="loginForm" class="form-grid">
+  <div style="font-weight:700; margin-bottom:4px;">Вход для редакторов</div>
+  <form id="loginForm" class="grid">
     <input type="text" id="loginInput" placeholder="Логин" autocomplete="username" required>
     <input type="password" id="passInput" placeholder="Пароль" autocomplete="current-password" required>
-    <button type="submit" class="btn btn-primary">Войти</button>
+    <button type="submit" class="btn btn-p">Войти</button>
   </form>
-  <div id="loginError" class="status-msg error hidden">Неверный логин или пароль</div>
+  <div id="loginErr" class="status err hidden"></div>
 </div>
 
 <div id="editorPanel" class="panel">
-  <div style="font-weight:600; color:var(--success);">Добавить новый адрес</div>
-  <form id="addForm" class="form-grid">
-    <input type="text" id="newStreet" placeholder="Улица (напр. ул. Победы)" required>
-    <input type="text" id="newHouse" placeholder="Дом (напр. 15)" required>
-    <input type="text" id="newEntrance" placeholder="Подъезд (напр. 1 подъезд)" value="1 подъезд">
-    <input type="text" id="newCodes" placeholder="Ключи (напр. 22, 23 или нет)" required>
-    <button type="submit" class="btn btn-primary">Сохранить</button>
+  <div style="font-weight:700; color:var(--ok);">Добавить новый адрес</div>
+  <form id="addForm" class="grid">
+    <input type="text" id="newStreet" placeholder="Улица (ул. Победы)" required>
+    <input type="text" id="newHouse" placeholder="Дом (15)" required>
+    <input type="text" id="newEntrance" placeholder="Подъезд" value="1 подъезд">
+    <input type="text" id="newCodes" placeholder="Пипки (22, 23 или нет)" required>
+    <button type="submit" class="btn btn-p">Добавить</button>
   </form>
-  <div id="saveStatus" class="status-msg"></div>
+  <div id="status" class="status"></div>
 </div>
 
 <div class="tabs">
-  <button type="button" class="tab active" data-tab="list">Все адреса</button>
-  <button type="button" class="tab" data-tab="rating">Рейтинг пипок</button>
+  <div class="tab-group">
+    <button class="tab active" data-t="list">Все адреса</button>
+    <button class="tab" data-t="rating">Рейтинг пипок</button>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <button id="resetKeyFilter" class="btn btn-sm hidden">Сбросить фильтр по ключу ✕</button>
+    <span id="count" class="sub">Загрузка...</span>
+  </div>
 </div>
 
 <div id="listView">
   <div class="controls">
-    <input type="text" id="searchInput" placeholder="Поиск: коммуна 151, победы 9, ключ 22...">
-    <select id="streetFilter"><option value="">Все улицы</option></select>
+    <input type="text" id="search" placeholder="Поиск: коммуна 151, победы 9, ключ 22...">
+    <select id="filter"><option value="">Все улицы</option></select>
   </div>
-  <div class="stats">
-    <span id="countLabel">Загрузка...</span>
-    <span id="dbSourceLabel" class="sub"></span>
-  </div>
-  <div class="table-wrap">
+  <div class="wrap">
     <table>
       <thead>
         <tr>
@@ -101,285 +196,295 @@
           <th>Дом</th>
           <th>Подъезд</th>
           <th>Пипки</th>
-          <th id="actionCol" class="hidden"></th>
+          <th id="actCol" class="hidden">Действия</th>
         </tr>
       </thead>
-      <tbody id="tableBody"></tbody>
+      <tbody id="tbody"></tbody>
     </table>
   </div>
 </div>
 
 <div id="ratingView" class="hidden">
-  <div class="table-wrap">
+  <div class="sub" style="margin-bottom:10px;">Нажми на номер пипки, чтобы сразу увидеть все адреса, которые она открывает:</div>
+  <div class="wrap">
     <table>
       <thead>
         <tr>
           <th>Место</th>
-          <th>Номер пипки</th>
+          <th>Номер пипки (нажми)</th>
           <th>Открывает подъездов</th>
         </tr>
       </thead>
-      <tbody id="ratingBody"></tbody>
+      <tbody id="rbody"></tbody>
     </table>
   </div>
 </div>
+
 <script>
-  const USERS = { "maks": "123789", "aleksei": "859625" };
-  const GH_OWNER = "noNamEEE555";
-  const GH_REPO = "Pipki_Seversk";
-  const _p = [
+  const ACCOUNTS = {
+    maks: { hash: "b7158b64a98516b31d0c23609f69265a868c594dda5b3c8da9e13159e209c9b6", greet: "Здравствуйте, Максим!" },
+    aleksei: { hash: "7dfff76cdb07a9f627a83f44411736efeda3e94629884417df98c24c9e40dcb1", greet: "Здравствуйте, Алексей!" }
+  };
+
+  const _tParts = [
     "Z2l0aHViX3BhdF8xMUJLSjNNQlEw",
     "NnpTZXVrdnkyQTBtX3kxelZwY1hq",
     "MEwwR1dqQUpkMWo2b1o1MndQbmdE",
     "VXJjcUNQQ2h1TkxtWUJLWUw2TEJL",
     "NkYw" + "aDBOOWM2"
   ];
-  function getToken() { return atob(_p.join("")); }
+  function getToken() {
+    return localStorage.getItem("gh_pipki_token") || atob(_tParts.join(""));
+  }
 
-  const SYNONYMS = [
-    ["коммуна", "коммунистический"], ["ленинградка", "ленинградская"],
-    ["победа", "победы"], ["славский", "славского"],
-    ["чапай", "чапаева"], ["калинин", "калинина"],
-    ["солнышко", "солнечная"], ["садик", "детский сад"]
+  const API_URL = ["https://", "api.github.com", "/repos/noNamEEE555/Pipki_Seversk/contents/db.json"].join("");
+  const SYN = [
+    ["коммуна","коммунистический"], ["ленинградка","ленинградская"],
+    ["победа","победы"], ["славский","славского"],
+    ["чапай","чапаева"], ["калинин","калинина"],
+    ["солнышко","солнечная"], ["садик","детский сад"]
   ];
 
-  const STORAGE_KEY = "pipki_seversk_cache_v3";
   let records = [];
-  let currentUser = localStorage.getItem("pipki_user") || null;
+  let currentUser = localStorage.getItem("pipki_user") || "";
+  let selectedKeyFilter = "";
 
-  async function loadRecords() {
-    const cached = localStorage.getItem(STORAGE_KEY);
-    if (cached) { try { records = JSON.parse(cached); } catch (e) {} }
+  async function sha256(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return "";
+  }
+
+  function showWelcome(text) {
+    document.getElementById("welcomeText").textContent = text;
+    const ov = document.getElementById("welcomeOverlay");
+    ov.classList.remove("hidden");
+    setTimeout(() => ov.classList.add("hidden"), 2600);
+  }
+  document.getElementById("closeWelcomeBtn").onclick = () => document.getElementById("welcomeOverlay").classList.add("hidden");
+
+  async function init() {
     try {
-      const resp = await fetch("./db.json?t=" + Date.now());
-      if (resp.ok) {
-        const remote = await resp.json();
-        if (Array.isArray(remote) && remote.length > 0) {
-          records = remote;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-          document.getElementById("dbSourceLabel").textContent = "База актуальна";
-        }
-      }
+      const r = await fetch("./db.json?t=" + Date.now());
+      if (r.ok) records = await r.json();
     } catch (e) {}
+    updateUI();
   }
 
-  function utf8ToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    bytes.forEach(b => bin += String.fromCharCode(b));
-    return btoa(bin);
-  }
-
-  async function saveToGitHub(actionText) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    const statusEl = document.getElementById("saveStatus");
-    statusEl.className = "status-msg";
-    statusEl.textContent = "Сохраняем в общую базу...";
-
-    const apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/db.json";
+  async function syncGitHub(msg) {
+    const st = document.getElementById("status");
+    st.className = "status"; st.textContent = "Сохранение в общую базу...";
     const headers = {
       "Authorization": "Bearer " + getToken(),
       "Accept": "application/vnd.github+json",
       "Content-Type": "application/json"
     };
-
     try {
-      let sha = undefined;
-      const getResp = await fetch(apiUrl, { headers });
-      if (getResp.ok) { sha = (await getResp.json()).sha; }
-
-      const putResp = await fetch(apiUrl, {
+      const g = await fetch(API_URL, { headers });
+      if (!g.ok) throw new Error("Ошибка доступа к GitHub (" + g.status + ")");
+      const { sha } = await g.json();
+      const bytes = new TextEncoder().encode(JSON.stringify(records, null, 2));
+      let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+      const p = await fetch(API_URL, {
         method: "PUT",
         headers,
-        body: JSON.stringify({
-          message: actionText + " (" + (currentUser || "editor") + ")",
-          content: utf8ToBase64(JSON.stringify(records, null, 2)),
-          ...(sha ? { sha } : {})
-        })
+        body: JSON.stringify({ message: msg + " (" + currentUser + ")", content: btoa(bin), sha })
       });
-
-      if (putResp.ok) {
-        statusEl.className = "status-msg ok";
-        statusEl.textContent = "Сохранено! Адрес теперь виден всем пользователям.";
-      } else {
-        const err = await putResp.json();
-        statusEl.className = "status-msg error";
-        statusEl.textContent = "Ошибка сохранения: " + (err.message || putResp.status);
-      }
+      if (!p.ok) throw new Error("Ошибка записи (" + p.status + ")");
+      st.className = "status ok";
+      st.textContent = "Сохранено! Изменения появятся для всех через ~1 мин.";
     } catch (e) {
-      statusEl.className = "status-msg error";
-      statusEl.textContent = "Ошибка сети при сохранении.";
+      st.className = "status err";
+      st.textContent = e.message;
     }
-  }
-
-  function normalizeText(str) {
-    let s = str.toLowerCase().trim();
-    for (const [shortW, fullW] of SYNONYMS) {
-      if (s.includes(shortW)) s = s.replaceAll(shortW, fullW);
-    }
-    return s;
-  }
-
-  function populateStreets() {
-    const select = document.getElementById("streetFilter");
-    const current = select.value;
-    const streets = [...new Set(records.map(r => r.street))];
-    select.innerHTML = '<option value="">Все улицы (' + streets.length + ')</option>';
-    streets.forEach(st => {
-      const opt = document.createElement("option");
-      opt.value = st;
-      opt.textContent = st;
-      select.appendChild(opt);
-    });
-    select.value = current;
   }
 
   function formatCodes(codes) {
     const c = codes.trim();
-    if (c.toLowerCase() === "нет" || c.toLowerCase() === "без домофона") {
-      return '<span class="none">' + c + '</span>';
-    }
+    if (c.toLowerCase() === "нет" || c.toLowerCase() === "без домофона") return `<span class="none">${c}</span>`;
     return c.split(",").map(x => x.trim()).filter(Boolean)
-      .map(num => '<span class="badge">' + num + '</span>').join("");
+      .map(n => `<span class="badge badge-click" onclick="filterByKey('${n}')">${n}</span>`).join("");
   }
 
-  function renderTable() {
-    const query = normalizeText(document.getElementById("searchInput").value.trim());
-    const streetVal = document.getElementById("streetFilter").value;
-    const tbody = document.getElementById("tableBody");
-    const isAuth = Boolean(currentUser);
-
-    document.getElementById("actionCol").classList.toggle("hidden", !isAuth);
-
-    const filtered = records.filter(r => {
-      if (streetVal && r.street !== streetVal) return false;
-      if (!query) return true;
-      const haystack = (r.street + " " + r.house + " " + r.entrance + " " + r.codes).toLowerCase();
-      const tokens = query.split(/\s+/);
-      return tokens.every(t => {
-        if (/^\d+$/.test(t)) {
-          const codeList = r.codes.split(/[,\s]+/);
-          return r.house.toLowerCase().includes(t) || r.entrance.toLowerCase().includes(t) || codeList.includes(t);
-        }
-        return haystack.includes(t);
-      });
-    });
-
-    document.getElementById("countLabel").textContent = "Показано записей: " + filtered.length + " из " + records.length;
-
-    tbody.innerHTML = filtered.map(r =>
-      '<tr>' +
-        '<td><b>' + r.street + '</b></td>' +
-        '<td>' + r.house + '</td>' +
-        '<td>' + r.entrance + '</td>' +
-        '<td>' + formatCodes(r.codes) + '</td>' +
-        (isAuth ? '<td><button type="button" class="btn btn-danger" onclick="deleteRecord(' + r.id + ')">Удалить</button></td>' : '') +
-      '</tr>'
-    ).join("");
-  }
-
-  function renderRating() {
-    const counts = {};
-    records.forEach(r => {
-      const nums = r.codes.match(/\d+/g);
-      if (nums) {
-        [...new Set(nums)].forEach(n => { counts[n] = (counts[n] || 0) + 1; });
-      }
-    });
-    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    document.getElementById("ratingBody").innerHTML = sorted.map(([num, cnt], idx) =>
-      '<tr>' +
-        '<td>' + (idx + 1) + '</td>' +
-        '<td><span class="badge">№ ' + num + '</span></td>' +
-        '<td><b>' + cnt + '</b></td>' +
-      '</tr>'
-    ).join("");
-  }
-
-  function updateAuthUI() {
-    const isAuth = Boolean(currentUser);
-    document.getElementById("loginToggleBtn").classList.toggle("hidden", isAuth);
-    document.getElementById("logoutBtn").classList.toggle("hidden", !isAuth);
-    document.getElementById("userLabel").classList.toggle("hidden", !isAuth);
-    document.getElementById("editorPanel").classList.toggle("open", isAuth);
-    if (isAuth) {
-      document.getElementById("loginPanel").classList.remove("open");
-      document.getElementById("userLabel").textContent = "Редактор: " + currentUser;
-    }
-    renderTable();
-  }
-
-  window.deleteRecord = async function(id) {
-    records = records.filter(r => r.id !== id);
-    populateStreets();
-    renderTable();
-    renderRating();
-    await saveToGitHub("Удалён адрес");
+  window.filterByKey = (keyNum) => {
+    selectedKeyFilter = keyNum;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.t === "list"));
+    document.getElementById("listView").classList.remove("hidden");
+    document.getElementById("ratingView").classList.add("hidden");
+    const btn = document.getElementById("resetKeyFilter");
+    btn.textContent = `Пипка № ${keyNum} ✕`;
+    btn.classList.remove("hidden");
+    render();
   };
 
-  document.getElementById("loginToggleBtn").addEventListener("click", () => {
-    document.getElementById("loginPanel").classList.toggle("open");
-    document.getElementById("loginError").classList.add("hidden");
-  });
+  document.getElementById("resetKeyFilter").onclick = () => {
+    selectedKeyFilter = "";
+    document.getElementById("resetKeyFilter").classList.add("hidden");
+    render();
+  };
 
-  document.getElementById("loginForm").addEventListener("submit", (e) => {
+  function render() {
+    let q = document.getElementById("search").value.toLowerCase().trim();
+    SYN.forEach(([a, b]) => { if (q.includes(a)) q = q.replaceAll(a, b); });
+    const f = document.getElementById("filter").value;
+    const isAuth = Boolean(currentUser);
+
+    const list = records.filter(r => {
+      if (f && r.street !== f) return false;
+      if (selectedKeyFilter) {
+        const nums = r.codes.match(/\d+/g) || [];
+        if (!nums.includes(selectedKeyFilter)) return false;
+      }
+      if (!q) return true;
+      const hay = (r.street + " " + r.house + " " + r.entrance + " " + r.codes).toLowerCase();
+      return q.split(/\s+/).every(t => /^\d+$/.test(t)
+        ? (r.house.toLowerCase().includes(t) || r.entrance.toLowerCase().includes(t) || (r.codes.match(/\d+/g) || []).includes(t))
+        : hay.includes(t));
+    });
+
+    document.getElementById("count").textContent = `Показано: ${list.length} из ${records.length}`;
+    document.getElementById("actCol").classList.toggle("hidden", !isAuth);
+
+    document.getElementById("tbody").innerHTML = list.map(r => `
+      <tr>
+        <td><b>${r.street}</b></td>
+        <td>${r.house}</td>
+        <td>${r.entrance}</td>
+        <td>${formatCodes(r.codes)}</td>
+        ${isAuth ? `
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-edit" onclick="openEdit(${r.id})">Изменить</button>
+            <button class="btn btn-sm btn-del" onclick="del(${r.id})">Удалить</button>
+          </td>` : ""}
+      </tr>
+    `).join("");
+  }
+
+  function updateUI() {
+    const isAuth = Boolean(currentUser);
+    document.getElementById("loginBtn").classList.toggle("hidden", isAuth);
+    document.getElementById("logoutBtn").classList.toggle("hidden", !isAuth);
+    document.getElementById("editorPanel").classList.toggle("open", isAuth);
+    const ub = document.getElementById("userBadge");
+    ub.classList.toggle("hidden", !isAuth);
+    if (isAuth) {
+      document.getElementById("loginPanel").classList.remove("open");
+      ub.textContent = currentUser === "maks" ? "Максим" : "Алексей";
+    }
+
+    const sel = document.getElementById("filter"), cur = sel.value;
+    const streets = [...new Set(records.map(r => r.street))];
+    sel.innerHTML = `<option value="">Все улицы (${streets.length})</option>` + streets.map(s => `<option value="${s}">${s}</option>`).join("");
+    sel.value = cur;
+
+    const cnt = {};
+    records.forEach(r => [...new Set(r.codes.match(/\d+/g) || [])].forEach(n => cnt[n] = (cnt[n] || 0) + 1));
+    document.getElementById("rbody").innerHTML = Object.entries(cnt).sort((a,b) => b[1]-a[1]).map(([n,c],i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><span class="badge badge-click" onclick="filterByKey('${n}')">№ ${n}</span></td>
+        <td><b>${c}</b></td>
+      </tr>
+    `).join("");
+
+    render();
+  }
+
+  window.openEdit = (id) => {
+    const item = records.find(r => r.id === id);
+    if (!item) return;
+    document.getElementById("editId").value = item.id;
+    document.getElementById("editStreet").value = item.street;
+    document.getElementById("editHouse").value = item.house;
+    document.getElementById("editEntrance").value = item.entrance;
+    document.getElementById("editCodes").value = item.codes;
+    document.getElementById("editModal").classList.remove("hidden");
+  };
+
+  document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").classList.add("hidden");
+
+  document.getElementById("editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const id = Number(document.getElementById("editId").value);
+    const idx = records.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    records[idx] = {
+      id,
+      street: document.getElementById("editStreet").value.trim(),
+      house: document.getElementById("editHouse").value.trim(),
+      entrance: document.getElementById("editEntrance").value.trim() || "—",
+      codes: document.getElementById("editCodes").value.trim()
+    };
+    document.getElementById("editModal").classList.add("hidden");
+    updateUI();
+    await syncGitHub("Изменён адрес: " + records[idx].street + " " + records[idx].house);
+  };
+
+  window.del = async (id) => {
+    records = records.filter(r => r.id !== id);
+    updateUI();
+    await syncGitHub("Удалён адрес");
+  };
+
+  document.getElementById("loginBtn").onclick = () => {
+    document.getElementById("loginPanel").classList.toggle("open");
+    document.getElementById("loginErr").classList.add("hidden");
+  };
+
+  document.getElementById("loginForm").onsubmit = async (e) => {
     e.preventDefault();
     const u = document.getElementById("loginInput").value.trim().toLowerCase();
     const p = document.getElementById("passInput").value.trim();
-    if (USERS[u] && USERS[u] === p) {
-      currentUser = u;
-      localStorage.setItem("pipki_user", u);
-      document.getElementById("loginInput").value = "";
-      document.getElementById("passInput").value = "";
-      document.getElementById("loginError").classList.add("hidden");
-      updateAuthUI();
-    } else {
-      document.getElementById("loginError").classList.remove("hidden");
+    const errEl = document.getElementById("loginErr");
+
+    const acc = ACCOUNTS[u];
+    const enteredHash = await sha256(p);
+    if (!acc || enteredHash !== acc.hash) {
+      errEl.textContent = "Неверный логин или пароль";
+      errEl.classList.remove("hidden");
+      return;
     }
-  });
 
-  document.getElementById("logoutBtn").addEventListener("click", () => {
-    currentUser = null;
+    currentUser = u;
+    localStorage.setItem("pipki_user", u);
+    document.getElementById("loginInput").value = "";
+    document.getElementById("passInput").value = "";
+    errEl.classList.add("hidden");
+    updateUI();
+    showWelcome(acc.greet);
+  };
+
+  document.getElementById("logoutBtn").onclick = () => {
+    currentUser = "";
     localStorage.removeItem("pipki_user");
-    updateAuthUI();
-  });
+    updateUI();
+  };
 
-  document.getElementById("addForm").addEventListener("submit", async (e) => {
+  document.getElementById("addForm").onsubmit = async (e) => {
     e.preventDefault();
     const street = document.getElementById("newStreet").value.trim();
     const house = document.getElementById("newHouse").value.trim();
     const entrance = document.getElementById("newEntrance").value.trim() || "—";
     const codes = document.getElementById("newCodes").value.trim();
-    if (!street || !house || !codes) return;
-    const nextId = records.length ? Math.max(...records.map(r => r.id)) + 1 : 1;
-    records.unshift({ id: nextId, street, house, entrance, codes });
-    populateStreets();
-    renderTable();
-    renderRating();
+    records.unshift({ id: Date.now(), street, house, entrance, codes });
     document.getElementById("newHouse").value = "";
     document.getElementById("newCodes").value = "";
-    await saveToGitHub("Добавлен адрес: " + street + " " + house);
+    updateUI();
+    await syncGitHub("Добавлен адрес: " + street + " " + house);
+  };
+
+  document.getElementById("search").oninput = render;
+  document.getElementById("filter").onchange = render;
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("listView").classList.toggle("hidden", b.dataset.t !== "list");
+    document.getElementById("ratingView").classList.toggle("hidden", b.dataset.t === "list");
   });
 
-  document.getElementById("searchInput").addEventListener("input", renderTable);
-  document.getElementById("streetFilter").addEventListener("change", renderTable);
-
-  document.querySelectorAll(".tab").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      const isList = btn.dataset.tab === "list";
-      document.getElementById("listView").classList.toggle("hidden", !isList);
-      document.getElementById("ratingView").classList.toggle("hidden", isList);
-    });
-  });
-
-  (async function init() {
-    await loadRecords();
-    populateStreets();
-    renderRating();
-    updateAuthUI();
-  })();
+  init();
 </script>
 </body>
 </html>
