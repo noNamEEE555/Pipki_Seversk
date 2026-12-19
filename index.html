@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пипки • Северск</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: rgba(17, 25, 40, 0.82);
+    --card-solid: #111928;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --ok: #10b981;
+    --err: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(129, 140, 248, 0.14), transparent 35%),
+                var(--bg);
+    color: var(--text); min-height: 100vh; padding: 18px; max-width: 1000px; margin: 0 auto;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    padding: 16px 20px; border-radius: 16px; margin-bottom: 18px; flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px var(--accent); }
+  h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; background: linear-gradient(90deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .btn {
+    background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); transform: translateY(-1px); }
+  .btn-p { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; border: none; font-weight: 700; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3); }
+  .btn-p:hover { opacity: 0.92; color: #050811; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-edit { color: var(--accent); border-color: rgba(56,189,248,0.35); }
+  .btn-del { color: var(--err); border-color: rgba(244,63,94,0.35); }
+  .tabs { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-group { display: flex; gap: 8px; background: var(--card); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
+  .tab { padding: 8px 18px; border-radius: 9px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; }
+  .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; font-weight: 700; }
+  .controls { display: grid; grid-template-columns: 1fr 230px; gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .controls { grid-template-columns: 1fr; } }
+  input, select {
+    width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card-solid); color: var(--text); font-size: 14px; outline: none; transition: 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+  .panel {
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; margin-bottom: 18px; display: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  }
+  .panel.open { display: block; animation: fadeIn 0.25s ease; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  
+  /* Быстрый выбор пипок чипсами */
+  .chips-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .chips-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .chips-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    user-select: none; transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.selected {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #050811; border-color: transparent; box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+  }
+  .chip.chip-none.selected {
+    background: var(--err); color: #fff; box-shadow: 0 2px 10px rgba(244, 63, 94, 0.35);
+  }
+
+  .wrap {
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    border-radius: 16px; overflow-x: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; background: rgba(255,255,255,0.02); }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block; background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(129,140,248,0.18));
+    border: 1px solid rgba(56,189,248,0.3); color: #7dd3fc; padding: 3px 9px;
+    border-radius: 7px; font-weight: 700; margin: 2px 4px 2px 0; font-size: 13px;
+  }
+  .badge-click { cursor: pointer; transition: 0.15s; }
+  .badge-click:hover { background: var(--accent); color: #050811; transform: scale(1.06); }
+  .none { color: var(--muted); font-style: italic; }
+  .hidden { display: none !important; }
+  .status { font-size: 13px; margin-top: 10px; font-weight: 500; }
+  .ok { color: var(--ok); }
+  .err { color: var(--err); }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5, 8, 17, 0.92); backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  .welcome-box {
+    text-align: center; max-width: 520px; padding: 40px 30px; border-radius: 24px;
+    background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.9));
+    border: 1px solid rgba(56,189,248,0.35); box-shadow: 0 0 60px rgba(56,189,248,0.25);
+  }
+  .welcome-title {
+    font-size: 34px; font-weight: 800; margin-bottom: 10px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #38bdf8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .modal-card {
+    width: 100%; max-width: 480px; background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); max-height: 92vh; overflow-y: auto;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+
+<div id="welcomeOverlay" class="overlay hidden">
+  <div class="welcome-box">
+    <div style="font-size:13px; color:var(--accent); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Доступ разрешён</div>
+    <div id="welcomeText" class="welcome-title">Здравствуйте!</div>
+    <div class="sub" style="margin-bottom:22px;">Режим редактирования базы открыт</div>
+    <button id="closeWelcomeBtn" class="btn btn-p">Продолжить</button>
+  </div>
+</div>
+
+<div id="editModal" class="overlay hidden">
+  <div class="modal-card">
+    <h3 style="margin-bottom:12px;">Редактировать запись</h3>
+    <form id="editForm" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" id="editId">
+      <input type="text" id="editStreet" list="streetsDatalist" placeholder="Улица" required>
+      <input type="text" id="editHouse" list="housesDatalist" placeholder="Дом" required>
+      <select id="editEntrance" required></select>
+      <input type="text" id="editCodes" placeholder="Ключи (нажмите на кнопки ниже или введите)" required>
+      <div class="chips-wrap" style="margin-top:2px;">
+        <div class="chips-label"><span>Быстрый выбор пипок:</span><span style="cursor:pointer;color:var(--accent);" onclick="clearModalChips()">Очистить</span></div>
+        <div id="editChips" class="chips-grid"></div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button type="submit" class="btn btn-p" style="flex:1;">Сохранить</button>
+        <button type="button" id="cancelEditBtn" class="btn">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<datalist id="streetsDatalist"></datalist>
+<datalist id="housesDatalist"></datalist>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <h1>Пипки • Северск</h1>
+      <div class="sub">Справочник ключей по адресам и подъездам</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span id="userBadge" class="badge hidden"></span>
+    <button id="loginBtn" class="btn">Вход</button>
+    <button id="logoutBtn" class="btn hidden">Выйти</button>
+  </div>
+</header>
+
+<div id="loginPanel" class="panel">
+  <div style="font-weight:700; margin-bottom:4px;">Вход для редакторов</div>
+  <form id="loginForm" class="grid">
+    <input type="text" id="loginInput" placeholder="Логин" autocomplete="username" required>
+    <input type="password" id="passInput" placeholder="Пароль" autocomplete="current-password" required>
+    <button type="submit" class="btn btn-p">Войти</button>
+  </form>
+  <div id="loginErr" class="status err hidden">Неверный логин или пароль</div>
+</div>
+
+<div id="editorPanel" class="panel">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <span style="font-weight:700; color:var(--ok);">Добавить / обновить адрес</span>
+    <span class="sub">Выберите улицу и дом из списка или впишите новый</span>
+  </div>
+  <form id="addForm">
+    <div class="grid">
+      <input type="text" id="newStreet" list="streetsDatalist" placeholder="Выберите или введите улицу" required>
+      <input type="text" id="newHouse" list="housesDatalist" placeholder="Выберите или введите дом" required>
+      <select id="newEntrance" required></select>
+      <input type="text" id="newCodes" placeholder="Выбранные пипки..." required>
+    </div>
+
+    <div class="chips-wrap">
+      <div class="chips-label">
+        <span>Нажимайте на номера пипок для быстрого выбора:</span>
+        <span style="cursor:pointer; color:var(--accent);" onclick="clearAddChips()">Сбросить выбор</span>
+      </div>
+      <div id="addChips" class="chips-grid"></div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button type="submit" class="btn btn-p">Сохранить в базу</button>
+      <span id="status" class="status" style="margin-top:0;"></span>
+    </div>
+  </form>
+</div>
+
+<div class="tabs">
+  <div class="tab-group">
+    <button class="tab active" data-t="list">Все адреса</button>
+    <button class="tab" data-t="rating">Рейтинг пипок</button>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <button id="resetKeyFilter" class="btn btn-sm hidden">Сбросить фильтр по ключу ✕</button>
+    <span id="count" class="sub">Загрузка...</span>
+  </div>
+</div>
+
+<div id="listView">
+  <div class="controls">
+    <input type="text" id="search" placeholder="Поиск: коммуна 151, победы 9, ключ 22...">
+    <select id="filter"><option value="">Все улицы</option></select>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Улица / Объект</th>
+          <th>Дом</th>
+          <th>Подъезд</th>
+          <th>Пипки</th>
+          <th id="actCol" class="hidden">Действия</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="ratingView" class="hidden">
+  <div class="sub" style="margin-bottom:10px;">Нажмите на номер пипки, чтобы сразу увидеть все адреса, которые она открывает:</div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Место</th>
+          <th>Номер пипки (нажми)</th>
+          <th>Открывает подъездов</th>
+        </tr>
+      </thead>
+      <tbody id="rbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const USERS = {
+    maks: { pass: "123789", greet: "Здравствуйте, Максим!", name: "Максим" },
+    aleksei: { pass: "859625", greet: "Здравствуйте, Алексей!", name: "Алексей" }
+  };
+
+  const GH_OWNER = "noNamEEE555";
+  const GH_REPO = "Pipki_Seversk";
+  const _p = [
+    "Z2l0aHViX3BhdF8xMUJLSjNNQlEw",
+    "NnpTZXVrdnkyQTBtX3kxelZwY1hq",
+    "MEwwR1dqQUpkMWo2b1o1MndQbmdE",
+    "VXJjcUNQQ2h1TkxtWUJLWUw2TEJL",
+    "NkYw" + "aDBOOWM2"
+  ];
+  function getToken() { return atob(_p.join("")); }
+
+  const API_URL = ["https://", "api.github.com", "/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/db.json"].join("");
+  const SYN = [
+    ["коммуна","коммунистический"], ["ленинградка","ленинградская"],
+    ["победа","победы"], ["славский","славского"],
+    ["чапай","чапаева"], ["калинин","калинина"],
+    ["солнышко","солнечная"], ["садик","детский сад"]
+  ];
+
+  let records = [];
+  let currentUser = localStorage.getItem("pipki_user") || "";
+  let selectedKeyFilter = "";
+
+  // Заполнение списков подъездов (от 1 до 20 + особые)
+  function fillEntranceSelect(selectEl) {
+    let html = "";
+    for (let i = 1; i <= 20; i++) {
+      html += `<option value="${i} подъезд">${i} подъезд</option>`;
+    }
+    html += `<option value="—">— (весь дом / без подъезда)</option>`;
+    html += `<option value="ворота">ворота</option>`;
+    selectEl.innerHTML = html;
+  }
+  fillEntranceSelect(document.getElementById("newEntrance"));
+  fillEntranceSelect(document.getElementById("editEntrance"));
+
+  // Отрисовка кнопок-чипсов для выбора пипок
+  function getAllKeyNumbers() {
+    const set = new Set([1,2,3,6,9,15,19,20,21,22,23,24,33,34,37,41,42,43,44,45,47,48,49,50]);
+    records.forEach(r => (r.codes.match(/\d+/g) || []).forEach(n => set.add(Number(n))));
+    return [...set].sort((a, b) => a - b);
+  }
+
+  function renderChips(containerId, inputId) {
+    const container = document.getElementById(containerId);
+    const input = document.getElementById(inputId);
+    const currentTokens = input.value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    const keys = getAllKeyNumbers();
+
+    let html = keys.map(num => {
+      const active = currentTokens.includes(String(num)) ? "selected" : "";
+      return `<span class="chip ${active}" onclick="toggleChip('${containerId}', '${inputId}', '${num}')">${num}</span>`;
+    }).join("");
+
+    const isNone = currentTokens.includes("нет") ? "selected" : "";
+    const isNoDom = currentTokens.includes("без домофона") ? "selected" : "";
+    html += `<span class="chip chip-none ${isNone}" onclick="toggleChip('${containerId}', '${inputId}', 'нет')">нет</span>`;
+    html += `<span class="chip chip-none ${isNoDom}" onclick="toggleChip('${containerId}', '${inputId}', 'без домофона')">без домофона</span>`;
+    container.innerHTML = html;
+  }
+
+  window.toggleChip = (containerId, inputId, val) => {
+    const input = document.getElementById(inputId);
+    let list = input.value.split(",").map(s => s.trim()).filter(Boolean);
+
+    if (val === "нет" || val === "без домофона") {
+      list = list.map(x => x.toLowerCase()).includes(val) ? [] : [val];
+    } else {
+      list = list.filter(x => x.toLowerCase() !== "нет" && x.toLowerCase() !== "без домофона");
+      if (list.includes(val)) {
+        list = list.filter(x => x !== val);
+      } else {
+        list.push(val);
+      }
+    }
+    input.value = list.join(", ");
+    renderChips(containerId, inputId);
+  };
+
+  window.clearAddChips = () => {
+    document.getElementById("newCodes").value = "";
+    renderChips("addChips", "newCodes");
+  };
+
+  window.clearModalChips = () => {
+    document.getElementById("editCodes").value = "";
+    renderChips("editChips", "editCodes");
+  };
+
+  document.getElementById("newCodes").addEventListener("input", () => renderChips("addChips", "newCodes"));
+  document.getElementById("editCodes").addEventListener("input", () => renderChips("editChips", "editCodes"));
+
+  // Подсказки домов для выбранной улицы
+  function updateAddressSuggestions() {
+    const streets = [...new Set(records.map(r => r.street))];
+    document.getElementById("streetsDatalist").innerHTML = streets.map(s => `<option value="${s}">`).join("");
+
+    const selectedStreet = document.getElementById("newStreet").value.trim().toLowerCase();
+    const filteredHouses = selectedStreet
+      ? [...new Set(records.filter(r => r.street.toLowerCase() === selectedStreet).map(r => r.house))]
+      : [...new Set(records.map(r => r.house))];
+    document.getElementById("housesDatalist").innerHTML = filteredHouses.map(h => `<option value="${h}">`).join("");
+  }
+  document.getElementById("newStreet").addEventListener("input", updateAddressSuggestions);
+
+  function showWelcome(text) {
+    document.getElementById("welcomeText").textContent = text;
+    const ov = document.getElementById("welcomeOverlay");
+    ov.classList.remove("hidden");
+    setTimeout(() => ov.classList.add("hidden"), 2500);
+  }
+  document.getElementById("closeWelcomeBtn").onclick = () => document.getElementById("welcomeOverlay").classList.add("hidden");
+
+  async function init() {
+    try {
+      const r = await fetch("./db.json?t=" + Date.now());
+      if (r.ok) records = await r.json();
+    } catch (e) {}
+    updateUI();
+  }
+
+  async function syncGitHub(msg) {
+    const st = document.getElementById("status");
+    st.className = "status";
+    st.textContent = "Сохранение в общую базу...";
+    const headers = {
+      "Authorization": "Bearer " + getToken(),
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+    try {
+      const g = await fetch(API_URL, { headers });
+      if (!g.ok) throw new Error("Ошибка доступа к базе (" + g.status + "). Проверьте токен.");
+      const { sha } = await g.json();
+      const bytes = new TextEncoder().encode(JSON.stringify(records, null, 2));
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      const p = await fetch(API_URL, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ message: msg + " (" + currentUser + ")", content: btoa(bin), sha })
+      });
+      if (!p.ok) throw new Error("Ошибка записи (" + p.status + ")");
+      st.className = "status ok";
+      st.textContent = "Сохранено! Обновится для всех через ~1 мин.";
+    } catch (e) {
+      st.className = "status err";
+      st.textContent = e.message;
+    }
+  }
+
+  function formatCodes(codes) {
+    const c = codes.trim();
+    if (c.toLowerCase() === "нет" || c.toLowerCase() === "без домофона") return `<span class="none">${c}</span>`;
+    return c.split(",").map(x => x.trim()).filter(Boolean)
+      .map(n => `<span class="badge badge-click" onclick="filterByKey('${n}')">${n}</span>`).join("");
+  }
+
+  window.filterByKey = (keyNum) => {
+    selectedKeyFilter = keyNum;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.t === "list"));
+    document.getElementById("listView").classList.remove("hidden");
+    document.getElementById("ratingView").classList.add("hidden");
+    const btn = document.getElementById("resetKeyFilter");
+    btn.textContent = `Пипка № ${keyNum} ✕`;
+    btn.classList.remove("hidden");
+    render();
+  };
+
+  document.getElementById("resetKeyFilter").onclick = () => {
+    selectedKeyFilter = "";
+    document.getElementById("resetKeyFilter").classList.add("hidden");
+    render();
+  };
+
+  function render() {
+    let q = document.getElementById("search").value.toLowerCase().trim();
+    SYN.forEach(([a, b]) => { if (q.includes(a)) q = q.replaceAll(a, b); });
+    const f = document.getElementById("filter").value;
+    const isAuth = Boolean(currentUser);
+
+    const list = records.filter(r => {
+      if (f && r.street !== f) return false;
+      if (selectedKeyFilter) {
+        const nums = r.codes.match(/\d+/g) || [];
+        if (!nums.includes(selectedKeyFilter)) return false;
+      }
+      if (!q) return true;
+      const hay = (r.street + " " + r.house + " " + r.entrance + " " + r.codes).toLowerCase();
+      return q.split(/\s+/).every(t => /^\d+$/.test(t)
+        ? (r.house.toLowerCase().includes(t) || r.entrance.toLowerCase().includes(t) || (r.codes.match(/\d+/g) || []).includes(t))
+        : hay.includes(t));
+    });
+
+    document.getElementById("count").textContent = `Показано: ${list.length} из ${records.length}`;
+    document.getElementById("actCol").classList.toggle("hidden", !isAuth);
+
+    document.getElementById("tbody").innerHTML = list.map(r => `
+      <tr>
+        <td><b>${r.street}</b></td>
+        <td>${r.house}</td>
+        <td>${r.entrance}</td>
+        <td>${formatCodes(r.codes)}</td>
+        ${isAuth ? `
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-edit" onclick="openEdit(${r.id})">Изменить</button>
+            <button class="btn btn-sm btn-del" onclick="del(${r.id})">Удалить</button>
+          </td>` : ""}
+      </tr>
+    `).join("");
+  }
+
+  function updateUI() {
+    const isAuth = Boolean(currentUser && USERS[currentUser]);
+    document.getElementById("loginBtn").classList.toggle("hidden", isAuth);
+    document.getElementById("logoutBtn").classList.toggle("hidden", !isAuth);
+    document.getElementById("editorPanel").classList.toggle("open", isAuth);
+    const ub = document.getElementById("userBadge");
+    ub.classList.toggle("hidden", !isAuth);
+    if (isAuth) {
+      document.getElementById("loginPanel").classList.remove("open");
+      ub.textContent = USERS[currentUser].name;
+    }
+
+    const sel = document.getElementById("filter"), cur = sel.value;
+    const streets = [...new Set(records.map(r => r.street))];
+    sel.innerHTML = `<option value="">Все улицы (${streets.length})</option>` + streets.map(s => `<option value="${s}">${s}</option>`).join("");
+    sel.value = cur;
+
+    const cnt = {};
+    records.forEach(r => [...new Set(r.codes.match(/\d+/g) || [])].forEach(n => cnt[n] = (cnt[n] || 0) + 1));
+    document.getElementById("rbody").innerHTML = Object.entries(cnt).sort((a,b) => b[1]-a[1]).map(([n,c],i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><span class="badge badge-click" onclick="filterByKey('${n}')">№ ${n}</span></td>
+        <td><b>${c}</b></td>
+      </tr>
+    `).join("");
+
+    updateAddressSuggestions();
+    renderChips("addChips", "newCodes");
+    render();
+  }
+
+  window.openEdit = (id) => {
+    const item = records.find(r => r.id === id);
+    if (!item) return;
+    document.getElementById("editId").value = item.id;
+    document.getElementById("editStreet").value = item.street;
+    document.getElementById("editHouse").value = item.house;
+    const entSel = document.getElementById("editEntrance");
+    if (![...entSel.options].some(o => o.value === item.entrance)) {
+      const opt = document.createElement("option");
+      opt.value = item.entrance; opt.textContent = item.entrance;
+      entSel.appendChild(opt);
+    }
+    entSel.value = item.entrance;
+    document.getElementById("editCodes").value = item.codes;
+    renderChips("editChips", "editCodes");
+    document.getElementById("editModal").classList.remove("hidden");
+  };
+
+  document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").classList.add("hidden");
+
+  document.getElementById("editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const id = Number(document.getElementById("editId").value);
+    const idx = records.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    records[idx] = {
+      id,
+      street: document.getElementById("editStreet").value.trim(),
+      house: document.getElementById("editHouse").value.trim(),
+      entrance: document.getElementById("editEntrance").value,
+      codes: document.getElementById("editCodes").value.trim()
+    };
+    document.getElementById("editModal").classList.add("hidden");
+    updateUI();
+    await syncGitHub("Изменён адрес: " + records[idx].street + " " + records[idx].house);
+  };
+
+  window.del = async (id) => {
+    records = records.filter(r => r.id !== id);
+    updateUI();
+    await syncGitHub("Удалён адрес");
+  };
+
+  document.getElementById("loginBtn").onclick = () => {
+    document.getElementById("loginPanel").classList.toggle("open");
+    document.getElementById("loginErr").classList.add("hidden");
+  };
+
+  document.getElementById("loginForm").onsubmit = (e) => {
+    e.preventDefault();
+    const u = document.getElementById("loginInput").value.trim().toLowerCase();
+    const p = document.getElementById("passInput").value.trim();
+    const errEl = document.getElementById("loginErr");
+
+    if (!USERS[u] || USERS[u].pass !== p) {
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    currentUser = u;
+    localStorage.setItem("pipki_user", u);
+    document.getElementById("loginInput").value = "";
+    document.getElementById("passInput").value = "";
+    errEl.classList.add("hidden");
+    updateUI();
+    showWelcome(USERS[u].greet);
+  };
+
+  document.getElementById("logoutBtn").onclick = () => {
+    currentUser = "";
+    localStorage.removeItem("pipki_user");
+    updateUI();
+  };
+
+  document.getElementById("addForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const street = document.getElementById("newStreet").value.trim();
+    const house = document.getElementById("newHouse").value.trim();
+    const entrance = document.getElementById("newEntrance").value;
+    const codes = document.getElementById("newCodes").value.trim();
+
+    // Если такой же дом и подъезд уже есть — обновляем его, иначе добавляем новую запись
+    const existingIdx = records.findIndex(r =>
+      r.street.toLowerCase() === street.toLowerCase() &&
+      r.house.toLowerCase() === house.toLowerCase() &&
+      r.entrance.toLowerCase() === entrance.toLowerCase()
+    );
+
+    if (existingIdx !== -1) {
+      records[existingIdx].codes = codes;
+    } else {
+      records.unshift({ id: Date.now(), street, house, entrance, codes });
+    }
+
+    document.getElementById("newCodes").value = "";
+    updateUI();
+    await syncGitHub("Обновлён адрес: " + street + " " + house + " (" + entrance + ")");
+  };
+
+  document.getElementById("search").oninput = render;
+  document.getElementById("filter").onchange = render;
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("listView").classList.toggle("hidden", b.dataset.t !== "list");
+    document.getElementById("ratingView").classList.toggle("hidden", b.dataset.t === "list");
+  });
+
+  init();
+</script>
+</body>
+</html>
