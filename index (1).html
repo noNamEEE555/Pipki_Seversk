@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пипки • Северск + Chameleon Ultra</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: rgba(17, 25, 40, 0.82);
+    --card-solid: #111928;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --err: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(129, 140, 248, 0.14), transparent 35%),
+                var(--bg);
+    color: var(--text); min-height: 100vh; padding: 16px; max-width: 1020px; margin: 0 auto;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+    padding: 14px 18px; border-radius: 16px; margin-bottom: 14px; flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px var(--accent); }
+  h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; background: linear-gradient(90deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { font-size: 12.5px; color: var(--muted); }
+  .btn {
+    background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
+  .btn-p { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; border: none; font-weight: 700; }
+  .btn-ble { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; font-weight: 700; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28); }
+  .btn-ble.connected { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); box-shadow: none; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-edit { color: var(--accent); border-color: rgba(56,189,248,0.35); }
+  .btn-del { color: var(--err); border-color: rgba(244,63,94,0.35); }
+
+  .ble-bar {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 14px; display: flex; justify-content: space-between;
+    align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .ble-status { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+  .tabs { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-group { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+  .tab { padding: 7px 14px; border-radius: 9px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13.5px; font-weight: 600; }
+  .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; font-weight: 700; }
+
+  .controls { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .controls { grid-template-columns: 1fr; } }
+  input, select {
+    width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 14px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 16px; display: none;
+  }
+  .panel.open { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+
+  .wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; background: rgba(255,255,255,0.02); }
+  th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.32);
+    color: #7dd3fc; padding: 4px 9px; border-radius: 8px; font-weight: 700; margin: 2px 4px 2px 0; font-size: 13px;
+    cursor: pointer; transition: 0.15s;
+  }
+  .badge:hover { background: var(--accent); color: #050811; }
+  .badge.has-uid { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+  .badge.has-uid:hover { background: var(--ok); color: #050811; }
+  .badge.ibutton { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
+  .none { color: var(--muted); font-style: italic; }
+  .hidden { display: none !important; }
+  .status { font-size: 13px; margin-top: 8px; font-weight: 500; }
+  .ok { color: var(--ok); }
+  .err { color: var(--err); }
+  .warn { color: var(--warn); }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; border: 1px solid var(--accent); color: #fff;
+    padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6); z-index: 10000; max-width: 92vw; text-align: center;
+  }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5, 8, 17, 0.92); backdrop-filter: blur(18px);
+    display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+  }
+  .welcome-box {
+    text-align: center; max-width: 480px; padding: 36px 28px; border-radius: 22px;
+    background: var(--card-solid); border: 1px solid rgba(56,189,248,0.4);
+  }
+  .welcome-title {
+    font-size: 32px; font-weight: 800; margin-bottom: 10px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .modal-card {
+    width: 100%; max-width: 440px; background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="welcomeOverlay" class="overlay hidden">
+  <div class="welcome-box">
+    <div style="font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Доступ разрешён</div>
+    <div id="welcomeText" class="welcome-title">Здравствуйте!</div>
+    <div class="sub" style="margin-bottom:20px;">Режим редактирования базы открыт</div>
+    <button id="closeWelcomeBtn" class="btn btn-p">Продолжить</button>
+  </div>
+</div>
+
+<div id="editModal" class="overlay hidden">
+  <div class="modal-card">
+    <h3 style="margin-bottom:12px;">Редактировать запись</h3>
+    <form id="editForm" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="hidden" id="editId">
+      <input type="text" id="editStreet" placeholder="Улица" required>
+      <input type="text" id="editHouse" placeholder="Дом" required>
+      <input type="text" id="editEntrance" placeholder="Подъезд" required>
+      <input type="text" id="editCodes" placeholder="Ключи (через запятую или нет)" required>
+      <div style="display:flex; gap:10px; margin-top:4px;">
+        <button type="submit" class="btn btn-p" style="flex:1;">Сохранить</button>
+        <button type="button" id="cancelEditBtn" class="btn">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <h1>Пипки • Северск</h1>
+      <div class="sub">Справочник ключей + Chameleon Ultra</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span id="userBadge" class="badge hidden"></span>
+    <button id="loginBtn" class="btn">Вход</button>
+    <button id="logoutBtn" class="btn hidden">Выйти</button>
+  </div>
+</header>
+
+<div class="ble-bar">
+  <div class="ble-status">
+    <span id="bleDot" class="dot"></span>
+    <span id="bleText">Chameleon Ultra: не подключён</span>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <select id="targetSlot" style="width:auto; padding:6px 10px; font-size:13px;" title="Рабочий слот для перезаписи">
+      <option value="7">Слот 8 (рабочий)</option>
+      <option value="6">Слот 7</option>
+      <option value="5">Слот 6</option>
+      <option value="0">Слот 1</option>
+    </select>
+    <button id="bleConnectBtn" class="btn btn-ble">Подключить Chameleon</button>
+  </div>
+</div>
+
+<div id="loginPanel" class="panel">
+  <div style="font-weight:700; margin-bottom:4px;">Вход для редакторов</div>
+  <form id="loginForm" class="grid">
+    <input type="text" id="loginInput" placeholder="Логин" autocomplete="username" required>
+    <input type="password" id="passInput" placeholder="Пароль" autocomplete="current-password" required>
+    <input type="password" id="tokenInput" placeholder="Токен GitHub (1-й раз на ПК)">
+    <button type="submit" class="btn btn-p">Войти</button>
+  </form>
+  <div id="loginErr" class="status err hidden"></div>
+</div>
+
+<div id="editorPanel" class="panel">
+  <div style="font-weight:700; color:var(--ok);">Добавить новый адрес</div>
+  <form id="addForm" class="grid">
+    <input type="text" id="newStreet" placeholder="Улица (ул. Победы)" required>
+    <input type="text" id="newHouse" placeholder="Дом (15)" required>
+    <input type="text" id="newEntrance" placeholder="Подъезд" value="1 подъезд">
+    <input type="text" id="newCodes" placeholder="Пипки (22, 23 или нет)" required>
+    <button type="submit" class="btn btn-p">Добавить</button>
+  </form>
+  <div id="status" class="status"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab-group">
+    <button class="tab active" data-t="list">Адреса</button>
+    <button class="tab" data-t="uids">База UID пипок</button>
+    <button class="tab" data-t="rating">Рейтинг</button>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button id="resetKeyFilter" class="btn btn-sm hidden">Сбросить ✕</button>
+    <span id="count" class="sub">Загрузка...</span>
+  </div>
+</div>
+
+<div id="listView">
+  <div class="controls">
+    <input type="text" id="search" placeholder="Поиск: коммуна 151, победы 9, ключ 22...">
+    <select id="filter"><option value="">Все улицы</option></select>
+  </div>
+  <div class="sub" style="margin-bottom:10px;">
+    Нажми на зелёную пипку — она сразу запишется в Chameleon Ultra. Жёлтая — контактная таблетка (iButton).
+  </div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Улица / Объект</th>
+          <th>Дом</th>
+          <th>Подъезд</th>
+          <th>Пипки (нажми для запуска)</th>
+          <th id="actCol" class="hidden">Действия</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="uidsView" class="hidden">
+  <div class="panel open" style="margin-bottom:14px;">
+    <div style="font-weight:700; margin-bottom:6px;">Привязать UID / тип к номеру пипки</div>
+    <div class="sub" style="margin-bottom:10px;">
+      Укажи тип и HEX-код для каждой пипки (1–50). Данные сохраняются в браузере (и в keys_uid.json на GitHub при входе).
+    </div>
+    <form id="uidForm" class="grid">
+      <input type="number" id="uidNum" min="1" max="200" placeholder="№ пипки (напр. 22)" required>
+      <select id="uidType">
+        <option value="EM4100">RFID 125 кГц (EM4100, 5 байт HEX)</option>
+        <option value="MIFARE">NFC 13.56 МГц (Mifare 1K, 4 байта HEX)</option>
+        <option value="IBUTTON">Контактная таблетка (iButton / Dallas)</option>
+      </select>
+      <input type="text" id="uidHex" placeholder="UID в HEX (напр. 1A2B3C4D5E)" required>
+      <input type="text" id="uidNote" placeholder="Заметка (напр. Визит / Цифрал)">
+      <button type="submit" class="btn btn-p">Сохранить ключ</button>
+    </form>
+    <div id="uidStatus" class="status"></div>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>№ пипки</th>
+          <th>Тип</th>
+          <th>UID (HEX)</th>
+          <th>Заметка</th>
+          <th>Проверка</th>
+        </tr>
+      </thead>
+      <tbody id="ubody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="ratingView" class="hidden">
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Место</th>
+          <th>Номер пипки</th>
+          <th>Открывает подъездов</th>
+        </tr>
+      </thead>
+      <tbody id="rbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+  const ACCOUNTS = {
+    maks: { hash: "011b0961e80b238c84323eb38176ef89310eeef3690544181939360df54e98ea", greet: "Здравствуйте, Максим!" },
+    aleksei: { hash: "8a5df3fc348f014bf3628b69103b9a13399e9f9d4c4251500c0f26b3763ec10c", greet: "Здравствуйте, Алексей!" }
+  };
+
+  const API_DB = ["https://", "api.github.com", "/repos/noNamEEE555/Pipki_Seversk/contents/db.json"].join("");
+  const API_UIDS = ["https://", "api.github.com", "/repos/noNamEEE555/Pipki_Seversk/contents/keys_uid.json"].join("");
+  const SYN = [
+    ["коммуна","коммунистический"], ["ленинградка","ленинградская"],
+    ["победа","победы"], ["славский","славского"],
+    ["чапай","чапаева"], ["калинин","калинина"],
+    ["солнышко","солнечная"], ["садик","детский сад"]
+  ];
+
+  let records = [];
+  let keyMap = JSON.parse(localStorage.getItem("pipki_uid_map") || "{}");
+  let currentUser = localStorage.getItem("pipki_user") || "";
+  let ghToken = localStorage.getItem("gh_pipki_token") || "";
+  let selectedKeyFilter = "";
+  let ultra = null;
+  let sdk = null;
+
+  function showToast(msg, duration = 3500) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.add("hidden"), duration);
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function showWelcome(text) {
+    document.getElementById("welcomeText").textContent = text;
+    const ov = document.getElementById("welcomeOverlay");
+    ov.classList.remove("hidden");
+    setTimeout(() => ov.classList.add("hidden"), 2500);
+  }
+  document.getElementById("closeWelcomeBtn").onclick = () => document.getElementById("welcomeOverlay").classList.add("hidden");
+
+  // --- Подключение Chameleon Ultra по Web Bluetooth ---
+  async function connectChameleon() {
+    if (!navigator.bluetooth) {
+      showToast("Web Bluetooth не поддерживается в этом браузере. Откройте сайт в Google Chrome на Android или ПК.", 5000);
+      return;
+    }
+    const btn = document.getElementById("bleConnectBtn");
+    btn.textContent = "Поиск брелока...";
+    try {
+      if (!sdk) {
+        sdk = await import("https://cdn.jsdelivr.net/npm/chameleon-ultra.js@0/+esm");
+      }
+      const { default: WebbleAdapter } = await import("https://cdn.jsdelivr.net/npm/chameleon-ultra.js@0/plugin/WebbleAdapter/+esm");
+      ultra = new sdk.ChameleonUltra();
+      await ultra.use(new WebbleAdapter());
+      const ver = await ultra.cmdGetAppVersion();
+      document.getElementById("bleDot").classList.add("on");
+      document.getElementById("bleText").textContent = `Chameleon Ultra подключён (FW v${ver})`;
+      btn.textContent = "Подключено ✓";
+      btn.classList.add("connected");
+      showToast("Chameleon Ultra успешно подключён по Bluetooth!");
+    } catch (e) {
+      ultra = null;
+      btn.textContent = "Подключить Chameleon";
+      showToast("Не удалось подключиться: " + (e.message || e), 4500);
+    }
+  }
+  document.getElementById("bleConnectBtn").onclick = connectChameleon;
+
+  // --- Запись нужной пипки в слот Chameleon Ultra по UID ---
+  window.activatePipka = async (num) => {
+    const info = keyMap[String(num)];
+    if (!info) {
+      showToast(`Для пипки № ${num} ещё не задан UID. Добавь его во вкладке «База UID пипок».`, 4000);
+      return;
+    }
+    if (info.type === "IBUTTON") {
+      showToast(`Пипка № ${num} — контактная таблетка iButton (${info.hex}). Chameleon Ultra эмулирует только RFID/NFC.`, 5000);
+      return;
+    }
+    if (!ultra) {
+      showToast(`Пипка № ${num} (${info.type}: ${info.hex}). Сначала нажми «Подключить Chameleon»!`, 4000);
+      return;
+    }
+
+    const slotIdx = Number(document.getElementById("targetSlot").value);
+    const cleanHex = info.hex.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+
+    try {
+      const { Buffer, DeviceMode, FreqType, Slot, TagType } = sdk;
+      const slotEnum = Object.values(Slot)[slotIdx] ?? Slot.SLOT_8;
+
+      await ultra.cmdSlotSetActive(slotEnum);
+
+      if (info.type === "EM4100") {
+        if (cleanHex.length !== 10) {
+          throw new Error("Для EM4100 нужно ровно 10 HEX-символов (5 байт), сейчас: " + cleanHex.length);
+        }
+        await ultra.cmdSlotChangeTagType(slotEnum, TagType.EM410X);
+        await ultra.cmdSlotSetEnable(slotEnum, FreqType.LF, true);
+        await ultra.cmdEm410xSetEmuId(Buffer.from(cleanHex, "hex"));
+      } else if (info.type === "MIFARE") {
+        if (cleanHex.length !== 8) {
+          throw new Error("Для Mifare 4-byte UID нужно 8 HEX-символов (4 байта), сейчас: " + cleanHex.length);
+        }
+        await ultra.cmdSlotChangeTagType(slotEnum, TagType.MIFARE_1024);
+        await ultra.cmdSlotSetEnable(slotEnum, FreqType.HF, true);
+        const uidBytes = Buffer.from(cleanHex, "hex");
+        const bcc = uidBytes[0] ^ uidBytes[1] ^ uidBytes[2] ^ uidBytes[3];
+        const bccHex = bcc.toString(16).padStart(2, "0");
+        const block0 = Buffer.from(cleanHex + bccHex + "0804000000000000000000", "hex");
+        await ultra.cmdMf1SetAntiCollData({
+          uid: uidBytes,
+          atqa: Buffer.from("0400", "hex"),
+          sak: Buffer.from("08", "hex")
+        });
+        await ultra.cmdMf1EmuWriteBlock(0, block0);
+      }
+
+      await ultra.cmdSlotSaveSettings();
+      await ultra.cmdChangeDeviceMode(DeviceMode.TAG);
+      showToast(`Готово! Пипка № ${num} (${info.type}: ${cleanHex}) активна в слоте ${slotIdx + 1}`, 4000);
+    } catch (e) {
+      showToast("Ошибка записи в Chameleon: " + (e.message || e), 5000);
+    }
+  };
+
+  async function init() {
+    try {
+      const r = await fetch("./db.json?t=" + Date.now());
+      if (r.ok) records = await r.json();
+    } catch (e) {}
+    try {
+      const u = await fetch("./keys_uid.json?t=" + Date.now());
+      if (u.ok) {
+        const remoteUids = await u.json();
+        keyMap = { ...remoteUids, ...keyMap };
+        localStorage.setItem("pipki_uid_map", JSON.stringify(keyMap));
+      }
+    } catch (e) {}
+    updateUI();
+  }
+
+  async function syncFile(apiUrl, dataObj, msg, statusElId) {
+    const st = document.getElementById(statusElId);
+    if (!ghToken) {
+      if (st) { st.className = "status warn"; st.textContent = "Сохранено локально в браузере (для GitHub войдите в аккаунт)."; }
+      return;
+    }
+    if (st) { st.className = "status"; st.textContent = "Сохранение в GitHub..."; }
+    const headers = {
+      "Authorization": "Bearer " + ghToken,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+    try {
+      let sha = undefined;
+      const g = await fetch(apiUrl, { headers });
+      if (g.ok) sha = (await g.json()).sha;
+      const bytes = new TextEncoder().encode(JSON.stringify(dataObj, null, 2));
+      let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+      const p = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ message: msg + " (" + currentUser + ")", content: btoa(bin), ...(sha ? { sha } : {}) })
+      });
+      if (!p.ok) throw new Error("Ошибка GitHub (" + p.status + ")");
+      if (st) { st.className = "status ok"; st.textContent = "Сохранено в общую базу GitHub!"; }
+    } catch (e) {
+      if (st) { st.className = "status err"; st.textContent = e.message; }
+    }
+  }
+
+  function formatCodes(codes) {
+    const c = codes.trim();
+    if (c.toLowerCase() === "нет" || c.toLowerCase() === "без домофона") return `<span class="none">${c}</span>`;
+    return c.split(",").map(x => x.trim()).filter(Boolean).map(n => {
+      const info = keyMap[n];
+      if (info && info.type === "IBUTTON") {
+        return `<span class="badge ibutton" onclick="activatePipka('${n}')" title="Контактная таблетка iButton">№ ${n} (табл.)</span>`;
+      }
+      if (info) {
+        return `<span class="badge has-uid" onclick="activatePipka('${n}')" title="Записать в Chameleon (${info.type}: ${info.hex})">⚡ № ${n}</span>`;
+      }
+      return `<span class="badge" onclick="activatePipka('${n}')" title="UID не задан">№ ${n}</span>`;
+    }).join("");
+  }
+
+  window.filterByKey = (keyNum) => {
+    selectedKeyFilter = keyNum;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.t === "list"));
+    document.getElementById("listView").classList.remove("hidden");
+    document.getElementById("uidsView").classList.add("hidden");
+    document.getElementById("ratingView").classList.add("hidden");
+    const btn = document.getElementById("resetKeyFilter");
+    btn.textContent = `Пипка № ${keyNum} ✕`;
+    btn.classList.remove("hidden");
+    render();
+  };
+
+  document.getElementById("resetKeyFilter").onclick = () => {
+    selectedKeyFilter = "";
+    document.getElementById("resetKeyFilter").classList.add("hidden");
+    render();
+  };
+
+  function render() {
+    let q = document.getElementById("search").value.toLowerCase().trim();
+    SYN.forEach(([a, b]) => { if (q.includes(a)) q = q.replaceAll(a, b); });
+    const f = document.getElementById("filter").value;
+    const isAuth = Boolean(currentUser);
+
+    const list = records.filter(r => {
+      if (f && r.street !== f) return false;
+      if (selectedKeyFilter) {
+        const nums = r.codes.match(/\d+/g) || [];
+        if (!nums.includes(selectedKeyFilter)) return false;
+      }
+      if (!q) return true;
+      const hay = (r.street + " " + r.house + " " + r.entrance + " " + r.codes).toLowerCase();
+      return q.split(/\s+/).every(t => /^\d+$/.test(t)
+        ? (r.house.toLowerCase().includes(t) || r.entrance.toLowerCase().includes(t) || (r.codes.match(/\d+/g) || []).includes(t))
+        : hay.includes(t));
+    });
+
+    document.getElementById("count").textContent = `Записей: ${list.length} из ${records.length}`;
+    document.getElementById("actCol").classList.toggle("hidden", !isAuth);
+
+    document.getElementById("tbody").innerHTML = list.map(r => `
+      <tr>
+        <td><b>${r.street}</b></td>
+        <td>${r.house}</td>
+        <td>${r.entrance}</td>
+        <td>${formatCodes(r.codes)}</td>
+        ${isAuth ? `
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-edit" onclick="openEdit(${r.id})">Изменить</button>
+            <button class="btn btn-sm btn-del" onclick="del(${r.id})">Удалить</button>
+          </td>` : ""}
+      </tr>
+    `).join("");
+  }
+
+  function renderUids() {
+    const keys = Object.keys(keyMap).sort((a, b) => Number(a) - Number(b));
+    document.getElementById("ubody").innerHTML = keys.length ? keys.map(k => {
+      const item = keyMap[k];
+      return `
+        <tr>
+          <td><b>№ ${k}</b></td>
+          <td>${item.type}</td>
+          <td><code>${item.hex}</code></td>
+          <td>${item.note || "—"}</td>
+          <td>
+            <button class="btn btn-sm btn-edit" onclick="activatePipka('${k}')">В Chameleon</button>
+            <button class="btn btn-sm btn-del" onclick="delUid('${k}')">✕</button>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="5" class="none">Пока не добавлено ни одного UID. Заполни форму выше.</td></tr>`;
+  }
+
+  function updateUI() {
+    const isAuth = Boolean(currentUser);
+    document.getElementById("loginBtn").classList.toggle("hidden", isAuth);
+    document.getElementById("logoutBtn").classList.toggle("hidden", !isAuth);
+    document.getElementById("editorPanel").classList.toggle("open", isAuth);
+    const ub = document.getElementById("userBadge");
+    ub.classList.toggle("hidden", !isAuth);
+    if (isAuth) {
+      document.getElementById("loginPanel").classList.remove("open");
+      ub.textContent = currentUser === "maks" ? "Максим" : "Алексей";
+    }
+
+    const sel = document.getElementById("filter"), cur = sel.value;
+    const streets = [...new Set(records.map(r => r.street))];
+    sel.innerHTML = `<option value="">Все улицы (${streets.length})</option>` + streets.map(s => `<option value="${s}">${s}</option>`).join("");
+    sel.value = cur;
+
+    const cnt = {};
+    records.forEach(r => [...new Set(r.codes.match(/\d+/g) || [])].forEach(n => cnt[n] = (cnt[n] || 0) + 1));
+    document.getElementById("rbody").innerHTML = Object.entries(cnt).sort((a,b) => b[1]-a[1]).map(([n,c],i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><span class="badge" onclick="filterByKey('${n}')">№ ${n}</span></td>
+        <td><b>${c}</b></td>
+      </tr>
+    `).join("");
+
+    renderUids();
+    render();
+  }
+
+  document.getElementById("uidForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const num = String(Number(document.getElementById("uidNum").value));
+    const type = document.getElementById("uidType").value;
+    const hex = document.getElementById("uidHex").value.trim().toUpperCase();
+    const note = document.getElementById("uidNote").value.trim();
+    keyMap[num] = { type, hex, note };
+    localStorage.setItem("pipki_uid_map", JSON.stringify(keyMap));
+    document.getElementById("uidNum").value = "";
+    document.getElementById("uidHex").value = "";
+    document.getElementById("uidNote").value = "";
+    updateUI();
+    await syncFile(API_UIDS, keyMap, "Обновлён UID пипки № " + num, "uidStatus");
+  };
+
+  window.delUid = async (k) => {
+    delete keyMap[k];
+    localStorage.setItem("pipki_uid_map", JSON.stringify(keyMap));
+    updateUI();
+    await syncFile(API_UIDS, keyMap, "Удалён UID пипки № " + k, "uidStatus");
+  };
+
+  window.openEdit = (id) => {
+    const item = records.find(r => r.id === id);
+    if (!item) return;
+    document.getElementById("editId").value = item.id;
+    document.getElementById("editStreet").value = item.street;
+    document.getElementById("editHouse").value = item.house;
+    document.getElementById("editEntrance").value = item.entrance;
+    document.getElementById("editCodes").value = item.codes;
+    document.getElementById("editModal").classList.remove("hidden");
+  };
+  document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").classList.add("hidden");
+
+  document.getElementById("editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const id = Number(document.getElementById("editId").value);
+    const idx = records.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    records[idx] = {
+      id,
+      street: document.getElementById("editStreet").value.trim(),
+      house: document.getElementById("editHouse").value.trim(),
+      entrance: document.getElementById("editEntrance").value.trim() || "—",
+      codes: document.getElementById("editCodes").value.trim()
+    };
+    document.getElementById("editModal").classList.add("hidden");
+    updateUI();
+    await syncFile(API_DB, records, "Изменён адрес: " + records[idx].street + " " + records[idx].house, "status");
+  };
+
+  window.del = async (id) => {
+    records = records.filter(r => r.id !== id);
+    updateUI();
+    await syncFile(API_DB, records, "Удалён адрес", "status");
+  };
+
+  document.getElementById("loginBtn").onclick = () => {
+    document.getElementById("loginPanel").classList.toggle("open");
+    document.getElementById("tokenInput").classList.toggle("hidden", Boolean(ghToken));
+    document.getElementById("loginErr").classList.add("hidden");
+  };
+
+  document.getElementById("loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const u = document.getElementById("loginInput").value.trim().toLowerCase();
+    const p = document.getElementById("passInput").value.trim();
+    const t = document.getElementById("tokenInput").value.trim();
+    const errEl = document.getElementById("loginErr");
+
+    const acc = ACCOUNTS[u];
+    if (!acc || (await sha256(p)) !== acc.hash) {
+      errEl.textContent = "Неверный логин или пароль";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    if (t) {
+      ghToken = t;
+      localStorage.setItem("gh_pipki_token", t);
+    }
+    if (!ghToken) {
+      errEl.textContent = "Для первого входа на этом устройстве вставьте токен GitHub";
+      errEl.classList.remove("hidden");
+      document.getElementById("tokenInput").classList.remove("hidden");
+      return;
+    }
+
+    currentUser = u;
+    localStorage.setItem("pipki_user", u);
+    document.getElementById("loginInput").value = "";
+    document.getElementById("passInput").value = "";
+    document.getElementById("tokenInput").value = "";
+    errEl.classList.add("hidden");
+    updateUI();
+    showWelcome(acc.greet);
+  };
+
+  document.getElementById("logoutBtn").onclick = () => {
+    currentUser = "";
+    localStorage.removeItem("pipki_user");
+    updateUI();
+  };
+
+  document.getElementById("addForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const street = document.getElementById("newStreet").value.trim();
+    const house = document.getElementById("newHouse").value.trim();
+    const entrance = document.getElementById("newEntrance").value.trim() || "—";
+    const codes = document.getElementById("newCodes").value.trim();
+    records.unshift({ id: Date.now(), street, house, entrance, codes });
+    document.getElementById("newHouse").value = "";
+    document.getElementById("newCodes").value = "";
+    updateUI();
+    await syncFile(API_DB, records, "Добавлен адрес: " + street + " " + house, "status");
+  };
+
+  document.getElementById("search").oninput = render;
+  document.getElementById("filter").onchange = render;
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    b.classList.add("active");
+    const t = b.dataset.t;
+    document.getElementById("listView").classList.toggle("hidden", t !== "list");
+    document.getElementById("uidsView").classList.toggle("hidden", t !== "uids");
+    document.getElementById("ratingView").classList.toggle("hidden", t !== "rating");
+  });
+
+  init();
+</script>
+</body>
+</html>
+```
+
+with open("generated/index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
